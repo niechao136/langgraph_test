@@ -20,4 +20,6 @@ llm = init_chat_model(
 
 class State(TypedDict):
     messages: Annotated[list[BaseMessage], add_messages]
+    name: str
+    birthday: str
 

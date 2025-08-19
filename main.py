@@ -35,18 +35,35 @@ def stream_resume(cmd: Command):
 while True:
     try:
         snapshot = graph.get_state(config)
-        user_input = input("[Human input]: " if snapshot.next and snapshot.next[0] == "tools" else "User: ")
-        if user_input.lower() in ["quit", "exit", "q"]:
-            print("Goodbye!")
-            break
-        if snapshot.next and snapshot.next[0] == "tools":
+
+        # 如果下一步需要执行工具
+        if snapshot.interrupts and snapshot.interrupts[0]:
+            interrupt = snapshot.interrupts[0].value
+
+            if interrupt:
+                print(f"\n--- Human Assistance Confirmation ---")
+                print(f"Name: {interrupt.get('name', '')}")
+                print(f"Birthday: {interrupt.get('birthday', '')}")
+                user_input = input("Is this correct? (y/n, or provide corrections in format 'name,birthday'): ").strip()
+            else:
+                user_input = input("[Human input]: ")
+
+            if user_input.lower() in ["quit", "exit", "q"]:
+                print("Goodbye!")
+                break
+
             resume_cmd = Command(resume={"data": user_input})
             stream_resume(resume_cmd)
+
         else:
+            # 普通用户输入
+            user_input = input("User: ")
+            if user_input.lower() in ["quit", "exit", "q"]:
+                print("Goodbye!")
+                break
             stream_graph_updates(user_input)
-    except:
-        # fallback if input() is not available
-        # user_input = "What do you know about LangGraph?"
-        # print("User: " + user_input)
-        # stream_graph_updates(user_input)
+
+    except Exception as e:
+        print(f"Error: {e}")
         break
+

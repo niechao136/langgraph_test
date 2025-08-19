@@ -16,12 +16,10 @@ class BasicToolNode:
             raise ValueError("No message found in input")
         outputs = []
         for tool_call in message.tool_calls:
-            tool_result = self.tools_by_name[tool_call["name"]].invoke(
-                tool_call["args"]
-            )
+            tool_result = self.tools_by_name[tool_call["name"]].invoke(tool_call)
             outputs.append(
                 ToolMessage(
-                    content=json.dumps(tool_result),
+                    content=str(tool_result),
                     name=tool_call["name"],
                     tool_call_id=tool_call["id"],
                 )
