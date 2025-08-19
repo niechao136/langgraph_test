@@ -1,0 +1,6 @@
+dotenv
+langchain
+langchain_core
+langgraph
+typing_extensions
+langchain_tavily
